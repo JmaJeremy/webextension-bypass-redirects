@@ -80,4 +80,4 @@ except for the last skipped URL, which is held in memory. Check the dashboard's
 current definitions before answering whether web history is collected.
 
 **Privacy policy URL:**
-https://github.com/JmaJeremy/webextension-skip-redirect#privacy-policy
+https://github.com/JmaJeremy/webextension-bypass-redirects#privacy-policy

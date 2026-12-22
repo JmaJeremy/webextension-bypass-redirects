@@ -11,7 +11,7 @@ SCRIPT_DIRECTORY=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" &>/dev/null && p
 declare -r SCRIPT_DIRECTORY
 
 declare -r NAME="Bypass Redirects"
-declare -r HOMEPAGE_URL="https://github.com/JmaJeremy/webextension-skip-redirect"
+declare -r HOMEPAGE_URL="https://github.com/JmaJeremy/webextension-bypass-redirects"
 # native browser.* namespace (148) and clipboard access in service workers (157)
 declare -r MINIMUM_CHROME_VERSION="157"
 declare -r MAXIMUM_DESCRIPTION_LENGTH=132

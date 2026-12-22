@@ -97,7 +97,7 @@ Feedback
 --------
 
 Report bugs and request features on
-[GitHub](https://github.com/JmaJeremy/webextension-skip-redirect/issues). Please
+[GitHub](https://github.com/JmaJeremy/webextension-bypass-redirects/issues). Please
 include the URL that is not skipped or should not be skipped.
 
 License
