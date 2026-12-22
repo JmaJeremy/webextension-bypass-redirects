@@ -13,7 +13,9 @@ The listing has to be created by hand:
 4. Upload the images from `docs/store-assets`:
    - `store-icon-128.png`: store icon, required
    - `screenshot-1.png`, `screenshot-2.png`: screenshots, at least one is required
+     both as a global and as a localized (English) screenshot
    - `promo-440x280.png`: small promo image, optional but recommended
+   - `marquee-1400x560.png`: marquee promo image, optional
 5. Submit for review.
 
 Later releases
