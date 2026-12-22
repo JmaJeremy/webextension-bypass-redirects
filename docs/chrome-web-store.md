@@ -10,7 +10,10 @@ The listing has to be created by hand:
 2. Upload `bypass_redirects-1.0.0-chrome.zip` in the
    [developer dashboard](https://chrome.google.com/webstore/devconsole).
 3. Fill in the listing and privacy tabs using the texts below.
-4. Add at least one screenshot (1280x800 or 640x400), for example of the options.
+4. Upload the images from `docs/store-assets`:
+   - `store-icon-128.png`: store icon, required
+   - `screenshot-1.png`, `screenshot-2.png`: screenshots, at least one is required
+   - `promo-440x280.png`: small promo image, optional but recommended
 5. Submit for review.
 
 Later releases
