@@ -35,7 +35,7 @@
     },
     "extensionDescription": {
         "description": "Description of the extension in the add-on manager.",
-        "message": "Manche Webseiten leiten Benutzer auf eine extra Seite bevor sie auf die Seite weiterleiten die man eigentlich sehen wollte. Skip Redirect versucht diese Weiterleitung zu überspringen um direkt zur richtigen Seite zu gehen."
+        "message": "Überspringt Zwischenseiten, die manche Webseiten vor der Weiterleitung zur eigentlichen Seite anzeigen."
     },
     "extensionName": {
         "description": "Name of the extension in the add-on manager.",
