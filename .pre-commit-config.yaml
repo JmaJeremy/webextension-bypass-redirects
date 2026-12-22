@@ -16,6 +16,12 @@ repos:
         language: system
         pass_filenames: false
 
+      - id: chrome build
+        name: chrome build
+        entry: ./bin/prepare-chrome.sh 0.0.0
+        language: system
+        pass_filenames: false
+
       - id: translation-check
         name: translation-check
         entry: ./bin/translation-check

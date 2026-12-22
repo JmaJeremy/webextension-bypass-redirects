@@ -1,0 +1,50 @@
+name: Release Chrome
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release (e.g. 1.0.0, has to be higher than the last one)
+        required: true
+        type: string
+      upload:
+        description: Upload to the Chrome Web Store
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+
+
+jobs:
+
+  release-chrome-extension:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+
+      - run: npm install
+      - run: npm test
+      - run: npm run test:e2e:chrome
+      - run: ./bin/prepare-chrome.sh "${VERSION}"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: chrome
+          path: "*-${{ inputs.version }}-chrome.zip"
+          if-no-files-found: error
+
+      - uses: mnao305/chrome-extension-upload@v6.0.0
+        if: inputs.upload
+        with:
+          file-path: "bypass_redirects-${{ inputs.version }}-chrome.zip"
+          extension-id: ${{ secrets.CHROME_EXTENSION_ID }}
+          client-id: ${{ secrets.GOOGLE_CLIENT_ID }}
+          client-secret: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          refresh-token: ${{ secrets.GOOGLE_REFRESH_TOKEN }}

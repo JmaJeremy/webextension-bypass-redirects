@@ -17,10 +17,12 @@
         "url": "https://github.com/sblask-webextensions/webextension-skip-redirect"
     },
     "scripts": {
+        "chrome": "./bin/prepare-chrome.sh 0.0.0",
         "firefox": "./bin/prepare-firefox.sh 0.0.0 && web-ext run --source-dir dist-firefox --devtools",
         "german": "./bin/prepare-firefox.sh 0.0.0 && web-ext run --source-dir dist-firefox --pref=general.useragent.locale=de-DE --pref=intl.locale.matchOS=false",
         "test": "tape test/*.js",
-        "test:e2e": "./bin/prepare-firefox.sh 0.0.0 && tape e2e/*.test.js"
+        "test:e2e": "./bin/prepare-firefox.sh 0.0.0 && tape e2e/options.test.js",
+        "test:e2e:chrome": "./bin/prepare-chrome.sh 0.0.0 && tape e2e/chrome.test.js"
     },
     "title": "Skip Redirect",
     "type": "module",

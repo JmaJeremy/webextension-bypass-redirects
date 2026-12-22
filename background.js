@@ -31,10 +31,18 @@ const LINK_CONTEXT_MENU_ID = "copy-target-url";
 const NOTIFICATION_ID = "notify-skip";
 const NOTIFICATION_ALARM_NAME = "clear-notification";
 
-const ICON = "icon.svg";
-const ICON_OFF = "icon-off.svg";
-const ICON_NO_SKIP_URLS_LIST = "icon-no-skip-urls-list.svg";
-const ICON_SKIP_URLS_LIST = "icon-skip-urls-list.svg";
+// Firefox lets the extension redirect requests before they are sent. Chrome
+// reserves that for extensions installed by policy, so the Chrome build does not
+// request the permission and navigates the tab to the target instead.
+const CAN_BLOCK_REQUESTS = browser.runtime.getManifest().permissions.includes("webRequestBlocking");
+
+const ICON = "icon";
+const ICON_OFF = "icon-off";
+const ICON_NO_SKIP_URLS_LIST = "icon-no-skip-urls-list";
+const ICON_SKIP_URLS_LIST = "icon-skip-urls-list";
+
+// Chrome does not fire alarms earlier than this
+const MINIMUM_CHROME_ALARM_SECONDS = 30;
 
 const MAX_NOTIFICATION_URL_LENGTH = 100;
 
@@ -53,6 +61,8 @@ let syncLists = false;
 
 let contextMenuEnabled = true;
 
+let clearNotificationsTimeout = undefined;
+
 const initializationPromise = initializeState()
     .catch((error) => {
         console.warn(`Could not initialize extension state: ${error.message}`);
@@ -64,7 +74,7 @@ browser.webRequest.onBeforeRequest.addListener(
         urls: ["<all_urls>"],
         types: ["main_frame"],
     },
-    ["blocking"]
+    CAN_BLOCK_REQUESTS ? ["blocking"] : []
 );
 
 async function initializeState() {
@@ -318,20 +328,31 @@ function maybeSyncList(changedArea, optionName, optionValue) {
     );
 }
 
+function getActionIcon(name) {
+    // Chrome does not support SVG icons
+    if (CAN_BLOCK_REQUESTS) {
+        return `${name}.svg`;
+    }
+    return {
+        16: `${name}-16.png`,
+        32: `${name}-32.png`,
+    };
+}
+
 function updateBrowserAction() {
     if (currentMode === OPTION_MODE_OFF) {
-        browser.action.setIcon({path: ICON_OFF});
+        browser.action.setIcon({path: getActionIcon(ICON_OFF)});
         browser.action.setTitle({title: browser.i18n.getMessage("browserActionLabelOff")});
         return;
     }
 
     browser.action.setTitle({title: browser.i18n.getMessage("browserActionLabelOn")});
     if (currentMode === OPTION_MODE_NO_SKIP_URLS_LIST) {
-        browser.action.setIcon({path: ICON_NO_SKIP_URLS_LIST});
+        browser.action.setIcon({path: getActionIcon(ICON_NO_SKIP_URLS_LIST)});
         return;
     }
     if (currentMode === OPTION_MODE_SKIP_URLS_LIST) {
-        browser.action.setIcon({path: ICON_SKIP_URLS_LIST});
+        browser.action.setIcon({path: getActionIcon(ICON_SKIP_URLS_LIST)});
         return;
     }
 }
@@ -340,6 +361,11 @@ async function maybeRedirect(requestDetails) {
     await initializationPromise;
 
     if (requestDetails.tabId === -1 || requestDetails.method !== "GET") {
+        return;
+    }
+
+    // Chrome may load pages before the user decides to visit them
+    if (requestDetails.documentLifecycle === "prerender") {
         return;
     }
 
@@ -375,12 +401,46 @@ async function maybeRedirect(requestDetails) {
         }
     }
 
+    if (!CAN_BLOCK_REQUESTS) {
+        try {
+            // The skipped page can end up in the history as the request is not
+            // blocked. Going back to it must not lead to the target again.
+            const tab = await browser.tabs.get(requestDetails.tabId);
+            if (isSamePage(tab.url, redirectTarget)) {
+                return;
+            }
+            await browser.tabs.update(requestDetails.tabId, {url: redirectTarget});
+        } catch (error) {
+            // the tab may be gone already or the target may not be navigable
+            console.warn(`Could not skip redirect: ${error.message}`);
+            return;
+        }
+    }
+
     prepareToolbarContextMenu(requestDetails.url);
     notifySkip(requestDetails.url, redirectTarget);
+
+    if (!CAN_BLOCK_REQUESTS) {
+        return;
+    }
 
     return {
         redirectUrl: redirectTarget,
     };
+}
+
+function isSamePage(someUrl, otherUrl) {
+    // new tabs do not have a URL yet
+    if (!someUrl || !otherUrl) {
+        return false;
+    }
+
+    // the protocol might have been upgraded
+    const [some, other] = [someUrl, otherUrl].map((string) => {
+        const {host, pathname, search} = new URL(string);
+        return host + pathname + search;
+    });
+    return some === other;
 }
 
 function prepareToolbarContextMenu(from) {
@@ -398,7 +458,7 @@ function notifySkip(from, to) {
     if (notificationPopupEnabled) {
         browser.notifications.create(NOTIFICATION_ID, {
             type: "basic",
-            iconUrl: browser.runtime.getURL(ICON),
+            iconUrl: browser.runtime.getURL(CAN_BLOCK_REQUESTS ? `${ICON}.svg` : `${ICON}-128.png`),
             title: browser.i18n.getMessage("redirectSkippedNotificationTitle"),
             message: notificationMessage,
         });
@@ -406,6 +466,18 @@ function notifySkip(from, to) {
     browser.action.setBadgeText({text: browser.i18n.getMessage("redirectSkippedBrowserActionBadge")});
 
     browser.action.setTitle({title: toolbarButtonTitle});
+
+    scheduleClearNotifications();
+}
+
+function scheduleClearNotifications() {
+    clearTimeout(clearNotificationsTimeout);
+
+    if (!CAN_BLOCK_REQUESTS && notificationDuration < MINIMUM_CHROME_ALARM_SECONDS) {
+        // short enough to finish before Chrome stops the idle service worker
+        clearNotificationsTimeout = setTimeout(clearNotifications, 1000 * notificationDuration);
+        return;
+    }
 
     browser.alarms.create(
         NOTIFICATION_ALARM_NAME,

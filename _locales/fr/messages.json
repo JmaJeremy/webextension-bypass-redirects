@@ -35,7 +35,7 @@
     },
     "extensionDescription": {
         "description": "Description of the extension in the add-on manager.",
-        "message": "Certains sites web vous détournent parfois sur une page intermédiaire avant de vous conduire à la page que vous souhaitez réellement consulter. Passe-redirection tente de supprimer cette redirection pour atteindre directement la bonne page."
+        "message": "Évite les pages intermédiaires que certains sites affichent avant de vous rediriger vers la page finale."
     },
     "extensionName": {
         "description": "Name of the extension in the add-on manager.",
@@ -99,7 +99,7 @@
     },
     "optionsSyncExplanation": {
         "description": "Details about how Sync works.",
-        "message": "La synchronisation utilisant Sync, elle ne peut se faire qu’après connexion à un compte Firefox. Le navigateur contrôle la synchronisation des données, il se peut que des modifications effectuées en même temps sur plusieurs appareils soient perdues."
+        "message": "La synchronisation utilisant Sync, elle ne peut se faire qu’après connexion au compte de synchronisation du navigateur. Le navigateur contrôle la synchronisation des données, il se peut que des modifications effectuées en même temps sur plusieurs appareils soient perdues."
     },
     "optionsSyncListsEnable": {
         "description": "Label of the checkbox to toggle Sync.",

@@ -1,5 +1,6 @@
 /*.xpi
 /*.zip
 /.claude/
+/dist-chrome/
 /dist-firefox/
 /node_modules/
